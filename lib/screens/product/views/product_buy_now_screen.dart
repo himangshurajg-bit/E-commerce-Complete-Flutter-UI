@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shop/components/cart_button.dart';
 import 'package:shop/components/custom_modal_bottom_sheet.dart';
 import 'package:shop/components/network_image_with_loader.dart';
@@ -18,15 +17,21 @@ class ProductBuyNowScreen extends StatefulWidget {
   const ProductBuyNowScreen({super.key});
 
   @override
-  _ProductBuyNowScreenState createState() => _ProductBuyNowScreenState();
+  State<ProductBuyNowScreen> createState() => _ProductBuyNowScreenState();
 }
 
 class _ProductBuyNowScreenState extends State<ProductBuyNowScreen> {
+  int _qty = 2;
+  int _colorIndex = 2;
+  int _sizeIndex = 1;
+  bool _isBookmarked = false;
+  static const double _unitPrice = 134.7;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       bottomNavigationBar: CartButton(
-        price: 269.4,
+        price: _unitPrice * _qty,
         title: "Add to cart",
         subTitle: "Total price",
         press: () {
@@ -51,9 +56,12 @@ class _ProductBuyNowScreenState extends State<ProductBuyNowScreen> {
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 IconButton(
-                  onPressed: () {},
-                  icon: SvgPicture.asset("assets/icons/Bookmark.svg",
-                      color: Theme.of(context).textTheme.bodyLarge!.color),
+                  onPressed: () =>
+                      setState(() => _isBookmarked = !_isBookmarked),
+                  icon: Icon(
+                    _isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                    color: Theme.of(context).textTheme.bodyLarge!.color,
+                  ),
                 ),
               ],
             ),
@@ -83,9 +91,11 @@ class _ProductBuyNowScreenState extends State<ProductBuyNowScreen> {
                           ),
                         ),
                         ProductQuantity(
-                          numOfItem: 2,
-                          onIncrement: () {},
-                          onDecrement: () {},
+                          numOfItem: _qty,
+                          onIncrement: () => setState(() => _qty++),
+                          onDecrement: _qty > 1
+                              ? () => setState(() => _qty--)
+                              : () {},
                         ),
                       ],
                     ),
@@ -101,15 +111,17 @@ class _ProductBuyNowScreenState extends State<ProductBuyNowScreen> {
                       Color(0xFF9FE1DD),
                       Color(0xFFC482DB),
                     ],
-                    selectedColorIndex: 2,
-                    press: (value) {},
+                    selectedColorIndex: _colorIndex,
+                    press: (value) =>
+                        setState(() => _colorIndex = value),
                   ),
                 ),
                 SliverToBoxAdapter(
                   child: SelectedSize(
                     sizes: const ["S", "M", "L", "XL", "XXL"],
-                    selectedIndex: 1,
-                    press: (value) {},
+                    selectedIndex: _sizeIndex,
+                    press: (value) =>
+                        setState(() => _sizeIndex = value),
                   ),
                 ),
                 SliverPadding(

@@ -53,6 +53,8 @@ android {
 
     signingConfigs {
         release {
+            // Local devs: android/key.properties (gitignored). CI: env vars from
+            // repo secrets (ANDROID_KEYSTORE_PATH / PASSWORD / KEY_PASSWORD / KEY_ALIAS).
             def keyProperties = new Properties()
             def keyPropertiesFile = rootProject.file('key.properties')
             if (keyPropertiesFile.exists()) {
@@ -60,18 +62,27 @@ android {
                     keyProperties.load(reader)
                 }
             }
+            def secretStoreFile = System.getenv('ANDROID_KEYSTORE_PATH')
+            def secretStorePassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            def secretKeyAlias = System.getenv('ANDROID_KEY_ALIAS')
+            def secretKeyPassword = System.getenv('ANDROID_KEY_PASSWORD')
             if (keyProperties['storeFile']) {
                 keyAlias keyProperties['keyAlias'] ?: 'upload'
                 keyPassword keyProperties['keyPassword'] ?: 'android'
                 storeFile file(keyProperties['storeFile'])
                 storePassword keyProperties['storePassword'] ?: 'android'
+            } else if (secretStoreFile) {
+                keyAlias secretKeyAlias ?: 'upload'
+                keyPassword secretKeyPassword
+                storeFile file(secretStoreFile)
+                storePassword secretStorePassword
             }
         }
     }
 
     buildTypes {
         release {
-            signingConfig rootProject.file('key.properties').exists() ? signingConfigs.release : signingConfigs.debug
+            signingConfig rootProject.file('key.properties').exists() || System.getenv('ANDROID_KEYSTORE_PATH') ? signingConfigs.release : signingConfigs.debug
         }
     }
 }

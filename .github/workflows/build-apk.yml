@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (e.g. v1.0.0)"
+        description: "Release tag (e.g. v1.0.1)"
         required: false
-        default: "v1.0.0"
+        default: "v1.0.1"
   push:
     tags:
       - "v*"
@@ -37,46 +37,41 @@ jobs:
         run: flutter pub get
 
       - name: Run tests
-        run: flutter test || echo "Tests did not pass (non-blocking for release build)"
+        run: flutter test
 
-      - name: Analyze (non-blocking)
-        run: flutter analyze || echo "Analyze warnings present (non-blocking)"
+      - name: Analyze
+        run: flutter analyze
 
-      - name: Create release keystore (ephemeral signing key)
+      - name: Decode persistent release keystore (from repo secrets)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
-          keytool -genkeypair -v \
-            -keystore android/app/release.jks \
-            -alias upload \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass android -keypass android \
-            -dname "CN=Android Debug, OU=Android, O=Unknown, L=Unknown, ST=Unknown, C=US" \
-            -ext SAN=dns:localhost
-          cat > android/key.properties <<'PROP'
-          storePassword=android
-          keyPassword=android
-          keyAlias=upload
-          storeFile=release.jks
-          PROP
-          ls -lh android/app/release.jks android/key.properties
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/release.jks" \
+            -storepass "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
+            -alias "${{ secrets.ANDROID_KEY_ALIAS }}" | head -5
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
-      - name: Build release APK
+      - name: Build release APK (persistent signing)
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: flutter build apk --release
 
       - name: Rename APK for release
         run: |
           APK_SRC="build/app/outputs/flutter-apk/app-release.apk"
           ls -lh "$APK_SRC"
-          # verify signature info
-          keytool -printcert -jarfile "$APK_SRC" || /opt/android-sdk/build-tools/*/apksigner verify --print-certs "$APK_SRC" || true
           mkdir -p dist
-          cp "$APK_SRC" "dist/E-Commerce-FlutterShop-v1.0.0.apk"
+          cp "$APK_SRC" "dist/E-Commerce-FlutterShop-v1.0.1.apk"
           ls -lh dist/
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: E-Commerce-FlutterShop-v1.0.0-APK
-          path: dist/E-Commerce-FlutterShop-v1.0.0.apk
+          name: E-Commerce-FlutterShop-v1.0.1-APK
+          path: dist/E-Commerce-FlutterShop-v1.0.1.apk
 
       - name: Determine release tag
         id: tag
@@ -86,34 +81,34 @@ jobs:
           elif [ -n "${{ inputs.tag }}" ]; then
             echo "value=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
           else
-            echo "value=v1.0.0" >> "$GITHUB_OUTPUT"
+            echo "value=v1.0.1" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Create GitHub Release with APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.value }}
-          name: E-Commerce FlutterShop — v1.0.0
+          name: E-Commerce FlutterShop — v1.0.1
           body: |
             ## E-Commerce FlutterShop — Complete Flutter UI (Android)
 
-            Full-featured Flutter e-commerce app template (100+ screens) — Splash, Login/Signup, Home, Product, Search, Cart, Profile, Payment, Wallet, Order Tracking/History, light/dark themes.
+            Full-featured Flutter e-commerce app template — Splash, Login/Signup, Home, Product, Search, Cart, Profile, Payment, Wallet, Order Tracking/History, light/dark themes.
 
             ### Download
-            Install **`E-Commerce-FlutterShop-v1.0.0.apk`** directly on Android (allow install from unknown sources if prompted).
+            Install **`E-Commerce-FlutterShop-v1.0.1.apk`** directly on Android (allow install from unknown sources if prompted).
 
             ### Build
             - Flutter 3.24.5 / Dart 3.5.x
-            - Signed release APK (v1 + v2 signature)
+            - Signed release APK (v1 + v2 signature, persistent signing key)
             - Application ID: `com.example.shop`
-            - Version: 1.0.0+1
+            - Version: 1.0.1+2
 
             ### Upstream / License
             Based on https://github.com/abuanwar072/E-commerce-Complete-Flutter-UI (FlutterShop, Abu Anwar). Upstream repo ships without a LICENSE file — all rights remain with the original author. See NOTICE.md in the repo.
 
             ---
             Built automatically via GitHub Actions.
-          files: dist/E-Commerce-FlutterShop-v1.0.0.apk
+          files: dist/E-Commerce-FlutterShop-v1.0.1.apk
           draft: false
           prerelease: false
         env:

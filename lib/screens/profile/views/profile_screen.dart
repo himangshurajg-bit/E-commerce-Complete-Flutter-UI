@@ -17,8 +17,8 @@ class ProfileScreen extends StatelessWidget {
       body: ListView(
         children: [
           ProfileCard(
-            name: "Sepide",
-            email: "theflutterway@gmail.com",
+            name: "Demo User",
+            email: "demo@example.com",
             imageSrc: "https://i.imgur.com/IXnwbLk.png",
             // proLableText: "Sliver",
             // isPro: true, if the user is pro
@@ -30,7 +30,9 @@ class ProfileScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(
                 horizontal: defaultPadding, vertical: defaultPadding * 1.5),
             child: GestureDetector(
-              onTap: () {},
+              onTap: () {
+                Navigator.pushNamed(context, onSaleScreenRoute);
+              },
               child: const AspectRatio(
                 aspectRatio: 1.8,
                 child:
@@ -57,12 +59,16 @@ class ProfileScreen extends StatelessWidget {
           ProfileMenuListTile(
             text: "Returns",
             svgSrc: "assets/icons/Return.svg",
-            press: () {},
+            press: () {
+              Navigator.pushNamed(context, ordersScreenRoute);
+            },
           ),
           ProfileMenuListTile(
             text: "Wishlist",
             svgSrc: "assets/icons/Wishlist.svg",
-            press: () {},
+            press: () {
+              Navigator.pushNamed(context, bookmarkScreenRoute);
+            },
           ),
           ProfileMenuListTile(
             text: "Addresses",
@@ -128,7 +134,9 @@ class ProfileScreen extends StatelessWidget {
           ProfileMenuListTile(
             text: "Location",
             svgSrc: "assets/icons/Location.svg",
-            press: () {},
+            press: () {
+              Navigator.pushNamed(context, addressesScreenRoute);
+            },
           ),
           const SizedBox(height: defaultPadding),
           Padding(
@@ -149,14 +157,19 @@ class ProfileScreen extends StatelessWidget {
           ProfileMenuListTile(
             text: "FAQ",
             svgSrc: "assets/icons/FAQ.svg",
-            press: () {},
+            press: () {
+              Navigator.pushNamed(context, getHelpScreenRoute);
+            },
             isShowDivider: false,
           ),
           const SizedBox(height: defaultPadding),
 
           // Log Out
           ListTile(
-            onTap: () {},
+            onTap: () {
+              Navigator.pushNamedAndRemoveUntil(
+                  context, logInScreenRoute, (route) => false);
+            },
             minLeadingWidth: 24,
             leading: SvgPicture.asset(
               "assets/icons/Logout.svg",

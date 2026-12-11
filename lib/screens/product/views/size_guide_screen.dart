@@ -1,24 +1,39 @@
 import 'package:flutter/material.dart';
-import 'package:shop/components/buy_full_ui_kit.dart';
+import 'package:shop/constants.dart';
 
-class SizeGuideScreen extends StatefulWidget {
+import 'components/inches_size_table.dart';
+
+class SizeGuideScreen extends StatelessWidget {
   const SizeGuideScreen({super.key});
 
   @override
-  State<SizeGuideScreen> createState() => _SizeGuideScreenState();
-}
-
-class _SizeGuideScreenState extends State<SizeGuideScreen> {
-  bool _isShowCentimetersSize = false;
-
-  void updateSizes() {
-    setState(() {
-      _isShowCentimetersSize = !_isShowCentimetersSize;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return const BuyFullKit(images: ["assets/screens/Size Guide.png"]);
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(defaultPadding),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const BackButton(),
+                  const Spacer(),
+                  Text("Size guide",
+                      style: Theme.of(context).textTheme.titleSmall),
+                  const Spacer(),
+                  const SizedBox(width: 40),
+                ],
+              ),
+              const SizedBox(height: defaultPadding),
+              const InchesSizeTable(),
+              const SizedBox(height: defaultPadding),
+              const Text(
+                  "Measurements are in inches. If you are between sizes, size up for a relaxed fit or down for a closer fit."),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

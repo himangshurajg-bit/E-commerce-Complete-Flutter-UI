@@ -1,18 +1,49 @@
 import 'package:flutter/material.dart';
-
-import '../../../components/buy_full_ui_kit.dart';
+import 'package:shop/constants.dart';
 
 class PasswordRecoveryScreen extends StatelessWidget {
   const PasswordRecoveryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const BuyFullKit(images: [
-      "assets/screens/Forgot_password.png",
-      "assets/screens/Forgot password 6.png",
-      "assets/screens/Enter verification code.png",
-      "assets/screens/Verificaition code.png",
-      "assets/screens/Reset password.png",
-    ]);
+    final formKey = GlobalKey<FormState>();
+    return Scaffold(
+      appBar: AppBar(title: const Text("Forgot password")),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(defaultPadding),
+          child: Form(
+            key: formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                    "Enter the email address linked to your account and we will send you a reset link."),
+                const SizedBox(height: defaultPadding),
+                TextFormField(
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(hintText: "Email address"),
+                  validator: emaildValidator,
+                ),
+                const SizedBox(height: defaultPadding),
+                ElevatedButton(
+                  onPressed: () {
+                    if (formKey.currentState!.validate()) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                            content: Text(
+                                "Demo build: reset link would be sent to your email.")),
+                      );
+                      Navigator.pop(context);
+                    }
+                  },
+                  child: const Text("Send reset link"),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

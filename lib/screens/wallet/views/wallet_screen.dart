@@ -24,7 +24,14 @@ class WalletScreen extends StatelessWidget {
                 sliver: SliverToBoxAdapter(
                   child: WalletBalanceCard(
                     balance: 384.90,
-                    onTabChargeBalance: () {},
+                    onTabChargeBalance: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                              "Demo build: balance charging is not connected to a payment gateway yet."),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),

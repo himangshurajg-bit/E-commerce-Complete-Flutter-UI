@@ -287,22 +287,35 @@ Route<dynamic> generateRoute(RouteSettings settings) {
       return MaterialPageRoute(
         builder: (context) => const CartScreen(),
       );
-    // case paymentMethodScreenRoute:
-    //   return MaterialPageRoute(
-    //     builder: (context) => const PaymentMethodScreen(),
-    //   );
+    case paymentMethodScreenRoute:
+    case emptyPaymentScreenRoute:
+      return MaterialPageRoute(
+        builder: (context) => const PaymentMethodScreen(),
+      );
     // case addNewCardScreenRoute:
     //   return MaterialPageRoute(
     //     builder: (context) => const AddNewCardScreen(),
     //   );
-    // case thanksForOrderScreenRoute:
-    //   return MaterialPageRoute(
-    //     builder: (context) => const ThanksForOrderScreen(),
-    //   );
+    case thanksForOrderScreenRoute:
+      return MaterialPageRoute(
+        builder: (context) => const ThanksForOrderScreen(),
+      );
+    case selectLanguageScreenRoute:
+      return MaterialPageRoute(
+        builder: (context) => const LanguageScreen(),
+      );
+    case getHelpScreenRoute:
+      return MaterialPageRoute(
+        builder: (context) => const GetHelpScreen(),
+      );
     default:
       return MaterialPageRoute(
-        // Make a screen for undefine
-        builder: (context) => const OnBordingScreen(),
+        builder: (context) => Scaffold(
+          appBar: AppBar(title: const Text("Not found")),
+          body: const Center(
+            child: Text("This screen is not available in the demo build."),
+          ),
+        ),
       );
   }
 }

@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Required for product/network images (CachedNetworkImage) and links -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="shop"
+        android:label="FlutterShop"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

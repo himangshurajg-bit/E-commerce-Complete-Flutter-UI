@@ -49,7 +49,7 @@ class _OnBordingScreenState extends State<OnBordingScreen> {
       imageDarkTheme: "assets/Illustration/Illustration_darkTheme_4.png",
       title: "Nearby stores",
       description:
-          "Easily track nearby shops, browse through their items and get information about their prodcuts.",
+          "Easily track nearby shops, browse through their items and get information about their products.",
     ),
   ];
 
