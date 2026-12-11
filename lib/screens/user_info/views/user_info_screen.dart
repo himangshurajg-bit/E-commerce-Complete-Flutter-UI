@@ -29,7 +29,7 @@ class UserInfoScreen extends StatelessWidget {
                   initialValue: "demo@example.com",
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(labelText: "Email"),
-                  validator: emaildValidator,
+                  validator: (v) => emaildValidator(v),
                 ),
                 const SizedBox(height: defaultPadding),
                 TextFormField(

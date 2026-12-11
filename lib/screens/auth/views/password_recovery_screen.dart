@@ -23,7 +23,7 @@ class PasswordRecoveryScreen extends StatelessWidget {
                 TextFormField(
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(hintText: "Email address"),
-                  validator: emaildValidator,
+                  validator: (v) => emaildValidator(v),
                 ),
                 const SizedBox(height: defaultPadding),
                 ElevatedButton(

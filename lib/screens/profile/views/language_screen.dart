@@ -23,7 +23,7 @@ class _LanguageScreenState extends State<LanguageScreen> {
           onChanged: (v) {
             setState(() => _selected = v!);
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text("Language set to ${_selected} (demo).")),
+              SnackBar(content: Text("Language set to $_selected (demo).")),
             );
           },
           title: Text(languages[index]),

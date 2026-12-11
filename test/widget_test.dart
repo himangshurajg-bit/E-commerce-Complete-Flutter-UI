@@ -17,7 +17,7 @@ void main() {
   testWidgets('unknown route shows Not found, not onboarding',
       (WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      const MaterialApp(
         debugShowCheckedModeBanner: false,
         onGenerateRoute: router.generateRoute,
         initialRoute: '/no-such-route-xyz',
